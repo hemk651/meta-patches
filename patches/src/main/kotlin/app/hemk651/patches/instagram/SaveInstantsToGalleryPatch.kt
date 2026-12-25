@@ -182,8 +182,41 @@ private fun classHasMediaField(type: String): Boolean {
 }
 
 /**
+ * Whether [type] holds an [EXTENDED_IMAGE_URL] directly or one level down.
+ * Instagram 461 replaced the Media model with generated types (the viewer
+ * model is now LX/01PN-like whose image sub-object carries the
+ * ExtendedImageUrl), so the viewer-state check must look one level deeper.
+ */
+private fun classHasExtendedImageUrl(type: String): Boolean {
+    if (!type.startsWith("L") || type.startsWith("Lkotlin/") || type.startsWith("Ljava/")) return false
+    val definition = classDefByOrNull { it.type == type } ?: return false
+    val fields = definition.instanceFields + definition.staticFields
+    if (fields.any { it.type.toString() == EXTENDED_IMAGE_URL }) return true
+    return fields.filter { it.type.toString().startsWith("L") }
+        .any { classHasDirectField(it.type.toString(), EXTENDED_IMAGE_URL) }
+}
+
+private fun classHasDirectField(type: String, fieldType: String): Boolean {
+    if (!type.startsWith("L") || type.startsWith("Lkotlin/") || type.startsWith("Ljava/")) return false
+    val definition = classDefByOrNull { it.type == type } ?: return false
+    return (definition.instanceFields + definition.staticFields).any { it.type.toString() == fieldType }
+}
+
+/** The media-model type the viewer-state accessor returns, or null. */
+private fun findMediaModelType(menu: HostMethod, viewerStateParameter: Int): String? {
+    val stateType = menu.parameters[viewerStateParameter]
+    val definition = classDefByOrNull { it.type == stateType } ?: return null
+    return definition.methods
+        .filter { it.parameterTypes.isEmpty() }
+        .map { it.returnType.toString() }
+        .firstOrNull { classHasMediaField(it) || classHasExtendedImageUrl(it) }
+}
+
+/**
  * The viewer state parameter of the menu builder: its type exposes a no-argument accessor whose
- * result holds a Media field. This is the object the extension inspects to find the current snap.
+ * result is the media model (holding a Media field, or, since Instagram 461 removed the Media
+ * type, holding an ExtendedImageUrl one level down). This is the object the extension inspects
+ * to find the current snap.
  */
 private fun findViewerStateParameter(menu: HostMethod): Int {
     menu.parameters.forEachIndexed { index, type ->
@@ -191,7 +224,8 @@ private fun findViewerStateParameter(menu: HostMethod): Int {
         val definition = classDefByOrNull { it.type == type } ?: return@forEachIndexed
         val found = definition.methods.any { method ->
             method.parameterTypes.isEmpty() &&
-                classHasMediaField(method.returnType.toString())
+                (classHasMediaField(method.returnType.toString()) ||
+                    classHasExtendedImageUrl(method.returnType.toString()))
         }
         if (found) return index
     }
@@ -199,17 +233,18 @@ private fun findViewerStateParameter(menu: HostMethod): Int {
 }
 
 /**
- * The app's original-image helper: a static (Media[, Long]) -> ExtendedImageUrl method. Its
- * defining class changes between builds (MediaExtKt in older builds, LX/06vu; in newer ones).
+ * The app's original-image helper: a static (Media[, Long]) -> ExtendedImageUrl method, or, on
+ * builds without the Media type, the same shape on the discovered media model. Its defining
+ * class changes between builds (MediaExtKt in older builds, LX/06vu; in newer ones).
  */
-private fun findOriginalImageHelper(): Pair<String, String>? {
+private fun findOriginalImageHelper(mediaModelType: String?): Pair<String, String>? {
     var result: Pair<String, String>? = null
     var bestScore = 0
     classDefForEach { definition ->
         definition.methods.forEach { method ->
             if (!isStatic(method)) return@forEach
             val parameters = method.parameterTypes.map { it.toString() }
-            if (parameters.isEmpty() || parameters[0] != MEDIA_TYPE ||
+            if (parameters.isEmpty() || (parameters[0] != MEDIA_TYPE && parameters[0] != mediaModelType) ||
                 method.returnType != EXTENDED_IMAGE_URL ||
                 parameters.size !in 1..2
             ) return@forEach
@@ -224,15 +259,19 @@ private fun findOriginalImageHelper(): Pair<String, String>? {
     return result
 }
 
-/** A class with a static (Media) -> String helper, used by the extension for video sources. */
-private fun findVideoSourceClass(): String {
+/**
+ * A class with a static (Media) -> String helper — or, on builds without the Media type, a
+ * static (media model) -> String helper — used by the extension for video sources.
+ */
+private fun findVideoSourceClass(mediaModelType: String?): String {
     var result: String? = null
     classDefForEach { definition ->
         if (result != null) return@classDefForEach
         definition.methods.forEach { method ->
             if (isStatic(method) &&
                 method.parameterTypes.size == 1 &&
-                method.parameterTypes[0] == MEDIA_TYPE &&
+                (method.parameterTypes[0].toString() == MEDIA_TYPE ||
+                    method.parameterTypes[0].toString() == mediaModelType) &&
                 method.returnType == STRING_TYPE
             ) {
                 result = definition.type
@@ -248,6 +287,7 @@ val saveInstantsToGalleryPatch = patch(
     description = "Adds a \"Save to gallery\" option to the Instants menu, so you can keep the photo " +
         "or video you are viewing. Hooks are discovered at patch time, so this works across builds.",
 ) {
+    category("Instants")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     extendWith("extensions/extension.mpe")
@@ -258,14 +298,15 @@ val saveInstantsToGalleryPatch = patch(
         val (factory, menu) = findItemFactory(enumType)
         val selection = findSelectionHandler(enumType)
         val viewerStateParameter = findViewerStateParameter(menu)
-        val videoSourceClass = findVideoSourceClass()
-        val originalImageHelper = findOriginalImageHelper()
+        val mediaModelType = findMediaModelType(menu, viewerStateParameter)
+        val videoSourceClass = findVideoSourceClass(mediaModelType)
+        val originalImageHelper = findOriginalImageHelper(mediaModelType)
 
         println(
             "Instants save hooks: enum=$enumType factory=${factory.definingClass}->${factory.name} " +
                 "menu=${menu.definingClass}->${menu.name} " +
                 "selection=${selection.definingClass}->${selection.name} " +
-                "state=p$viewerStateParameter video=$videoSourceClass original=$originalImageHelper"
+                "state=p$viewerStateParameter video=$videoSourceClass original=$originalImageHelper model=$mediaModelType"
         )
 
         // 2) Add one item to the viewer menu, built with the app's own item factory.
@@ -309,15 +350,36 @@ val saveInstantsToGalleryPatch = patch(
         val factoryMethod = mutableClassDefBy(factory.definingClass).methods
             .first { it.host(factory.definingClass) == factory }
         val factoryInstructions = instructionsOf(factoryMethod)
-        val painterCallIndex = factoryInstructions.indexOfFirst { instruction ->
-            instruction.opcode == Opcode.INVOKE_STATIC && methodReference(instruction)?.let { reference ->
-                reference.parameterTypes.size == 2 &&
-                    reference.parameterTypes[1].toString() == "I" && reference.returnType != "V"
-            } == true
-        }
+        val painterCallIndex = factoryInstructions.withIndex().firstOrNull { (index, instruction) ->
+            if (instruction.opcode != Opcode.INVOKE_STATIC) return@firstOrNull false
+            val reference = methodReference(instruction) ?: return@firstOrNull false
+            // The painter takes (composer, iconResId) and returns the painter object.
+            // Builds since 461 put an unrelated (Object, I) -> boolean check first, so
+            // also require a preceding IGET of an enum int field into the very register
+            // the painter call reads its resource argument from.
+            if (reference.parameterTypes.size != 2 ||
+                reference.parameterTypes[1].toString() != "I" ||
+                reference.returnType in setOf("V", "Z", "I", "J", "F", "D", "B", "C", "S")
+            ) return@firstOrNull false
+            val resRegister = (instruction as FiveRegisterInstruction).registerD
+            (0 until index).any { before ->
+                val candidate = factoryInstructions[before]
+                candidate.opcode == Opcode.IGET &&
+                    (candidate as? TwoRegisterInstruction)?.registerA == resRegister &&
+                    fieldReference(candidate)?.let { field ->
+                        field.definingClass == enumType && field.type == "I"
+                    } == true
+            }
+        }?.index ?: -1
         check(painterCallIndex >= 0) { "Instagram: icon painter call not found in the menu item factory" }
         val painterReference = methodReference(factoryInstructions[painterCallIndex])!!
         val painterResRegister = (factoryInstructions[painterCallIndex] as FiveRegisterInstruction).registerD
+        println(
+                "resReg=$painterResRegister factoryInstr=" + factoryInstructions.withIndex().map { (i, ins) ->
+                val ref = (ins as? ReferenceInstruction)?.reference
+                "$i:${ins.opcode} ${ref ?: ""}"
+            }
+        )
         val iconField = (0 until painterCallIndex).reversed()
             .map { factoryInstructions[it] }
             .first {
@@ -363,6 +425,10 @@ val saveInstantsToGalleryPatch = patch(
             invoke-static/range {p$viewerStateParameter .. p$viewerStateParameter}, $SAVE_HELPER->onViewerState(Ljava/lang/Object;)V
             const-class v0, $videoSourceClass
             invoke-static {v0}, $SAVE_HELPER->setVideoSourceClass(Ljava/lang/Class;)V
+            ${mediaModelType?.let { """
+            const-class v0, $it
+            invoke-static {v0}, $SAVE_HELPER->setMediaModelClass(Ljava/lang/Class;)V
+            """.trimIndent() } ?: ""}
             $originalHelperInstructions
             """.trimIndent(),
         )

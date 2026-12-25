@@ -64,10 +64,19 @@ public final class InstantsSaveImage {
     private static volatile Class<?> originalUrlClass;
     private static volatile String originalUrlMethod;
 
+    // The media model type the patch discovered (Instagram 461 removed the Media type; the
+    // viewer model itself is the media). Null on builds that still use Media.
+    private static volatile Class<?> mediaModelClass;
+
     /** Called by the patch with the discovered original-image helper. */
     public static void setOriginalUrlHelper(Class<?> type, String method) {
         originalUrlClass = type;
         originalUrlMethod = method;
+    }
+
+    /** Called by the patched menu builder with the discovered media model class. */
+    public static void setMediaModelClass(Class<?> type) {
+        mediaModelClass = type;
     }
 
     /** Called by the patched menu builder with the video player's class. */
@@ -258,7 +267,7 @@ public final class InstantsSaveImage {
             }
             try {
                 Object model = m.invoke(state);
-                if (model != null && fieldOfType(model, MEDIA_TYPE) != null) {
+                if (model != null && looksLikeMediaModel(model)) {
                     modelAccessor = m;
                     return model;
                 }
@@ -267,6 +276,110 @@ public final class InstantsSaveImage {
             }
         }
         return null;
+    }
+
+    private static final String EXTENDED_IMAGE_URL_TYPE = "com.instagram.model.mediasize.ExtendedImageUrl";
+
+    /** Whether [model] is a media model: holds Media (older builds), is the discovered media
+     * model class, or carries ExtendedImageUrl candidates nearby (Instagram 461). */
+    static boolean looksLikeMediaModel(Object model) {
+        try {
+            if (fieldOfType(model, MEDIA_TYPE) != null) return true;
+        } catch (Throwable ignored) {
+        }
+        if (mediaModelClass != null && mediaModelClass.isInstance(model)) return true;
+        return !collectExtendedCandidates(model).isEmpty();
+    }
+
+    /**
+     * ExtendedImageUrl candidates reachable from [root] through fields and lists (depth 3).
+     * Only app classes are traversed, so platform and live-tree objects are skipped.
+     */
+    static java.util.List<Object> collectExtendedCandidates(Object root) {
+        java.util.List<Object> out = new java.util.ArrayList<>();
+        collectExtendedCandidates(root, 3, out,
+                java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+        return out;
+    }
+
+    private static void collectExtendedCandidates(Object value, int depth, java.util.List<Object> out,
+                                                  java.util.Set<Object> visited) {
+        if (value == null || depth < 0 || out.size() > 64 || !visited.add(value)) return;
+        String className = value.getClass().getName();
+        if (className.equals(EXTENDED_IMAGE_URL_TYPE)) {
+            out.add(value);
+            return;
+        }
+        if (value instanceof java.util.List) {
+            for (Object element : (java.util.List<?>) value) {
+                collectExtendedCandidates(element, depth, out, visited);
+            }
+            return;
+        }
+        if (!isAppObject(value)) return;
+        for (Class<?> type = value.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) continue;
+                try {
+                    field.setAccessible(true);
+                    collectExtendedCandidates(field.get(value), depth - 1, out, visited);
+                } catch (Throwable ignored) {
+                    // Try the next field.
+                }
+            }
+        }
+    }
+
+    /** First http(s) .mp4 address in [root]'s string fields within depth 2, or null. */
+    static String scanVideoUrl(Object root) {
+        java.util.List<String> strings = new java.util.ArrayList<>();
+        collectStrings(root, 2, strings,
+                java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+        for (String s : strings) {
+            if (s != null && s.startsWith("http") && s.contains(".mp4")) return s;
+        }
+        return null;
+    }
+
+    private static void collectStrings(Object value, int depth, java.util.List<String> out,
+                                       java.util.Set<Object> visited) {
+        if (value == null || depth < 0 || out.size() > 64 || !visited.add(value)) return;
+        if (value instanceof String) {
+            out.add((String) value);
+            return;
+        }
+        if (value instanceof java.util.List) {
+            for (Object element : (java.util.List<?>) value) {
+                collectStrings(element, depth, out, visited);
+            }
+            return;
+        }
+        if (!isAppObject(value)) return;
+        for (Class<?> type = value.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) continue;
+                try {
+                    field.setAccessible(true);
+                    collectStrings(field.get(value), depth - 1, out, visited);
+                } catch (Throwable ignored) {
+                    // Try the next field.
+                }
+            }
+        }
+    }
+
+    private static boolean isAppObject(Object value) {
+        String name = value.getClass().getName();
+        return name.startsWith("com.instagram.") || name.startsWith("LX.") || name.startsWith("instagram.");
+    }
+
+    private static int widthOf(Object candidate) {
+        try {
+            Object width = candidate.getClass().getMethod("getWidth").invoke(candidate);
+            return width instanceof Number ? ((Number) width).intValue() : 0;
+        } catch (Throwable ignored) {
+            return 0;
+        }
     }
 
     private static Target currentTarget() {
@@ -278,8 +391,11 @@ public final class InstantsSaveImage {
     static Target targetOf(Object model) {
         try {
             Object media = fieldOfType(model, MEDIA_TYPE);
+            // Instagram 461: the model itself is the media (no Media type/field).
+            if (media == null) media = model;
             Object source = videoSourceOf(media);
             String videoUrl = source != null ? videoUrlOf(source) : null;
+            if (videoUrl == null) videoUrl = scanVideoUrl(model);
             if (videoUrl != null) {
                 Log.i(TAG, "current media is a video: " + videoUrl);
                 return new Target(videoUrl, true);
@@ -384,6 +500,30 @@ public final class InstantsSaveImage {
     // of sizes (ExtendedImageUrl candidates, with getWidth/getHeight): take the largest one. Every
     // step is looked up by type, because the accessors are obfuscated.
     private static String largestCandidateUrl(Object model) {
+        // Generic path (Instagram 461): ExtendedImageUrl candidates held by the media model
+        // or its immediate sub-objects. Picking the widest avoids saving the small display
+        // image when the original-size candidates are present.
+        try {
+            java.util.List<Object> candidates = collectExtendedCandidates(model);
+            Object best = null;
+            int bestWidth = -1;
+            for (Object candidate : candidates) {
+                int width = widthOf(candidate);
+                if (width > bestWidth) {
+                    bestWidth = width;
+                    best = candidate;
+                }
+            }
+            if (best != null) {
+                String url = urlOf(best);
+                if (url != null) {
+                    Log.i(TAG, "candidates=" + candidates.size() + ", largest width=" + bestWidth);
+                    return url;
+                }
+            }
+        } catch (Throwable ignored) {
+            // Fall through to the legacy Media/ImageInfo path.
+        }
         try {
             Object media = fieldOfType(model, "com.instagram.feed.media.Media");
             if (media == null) return null;

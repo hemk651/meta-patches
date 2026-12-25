@@ -27,6 +27,7 @@ val changeChannelNamePatch = patch(
     description = "Replaces the release channel name (NONE, ALPHA, BETA, PROD) shown in the developer options UI.",
     default = false
 ) {
+    category("Appearance")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     val channelName by stringOption(

@@ -47,6 +47,7 @@ val removeSnoozeWarningPatch = patch(
     description = "Removes the \"build expired\" snooze warning dialog that alpha builds show.",
     default = true
 ) {
+    category("Developer options")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     execute {

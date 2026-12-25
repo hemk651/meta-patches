@@ -25,6 +25,10 @@ import app.hemk651.patches.instants.instantsModPatch
 import app.hemk651.patches.instantsupload.uploadInstantsFromGalleryPatch
 import app.hemk651.patches.instagram.clonePackagePatch
 import app.hemk651.patches.instagram.saveInstantsToGalleryPatch
+import app.hemk651.patches.youtube.youTubeBrandingPatch
+import app.hemk651.patches.youtube.youTubeClonePackagePatch
+import app.hemk651.patches.youtube.youTubeGmsCoreSupportPatch
+import app.hemk651.patches.youtube.youTubeHideVideoAdsPatch
 import app.hemk651.patches.meta.addModsMenuPatch
 import app.hemk651.patches.meta.amoledThemePatch
 import app.hemk651.patches.meta.changeChannelNamePatch
@@ -50,6 +54,13 @@ import kotlin.io.path.createTempDirectory
  * patcher hook: it is run separately by [verifyHierarchy] after the patcher
  * has closed and released its state, so it has the full heap available.
  */
+private fun normalizeHierarchyIssue(line: String): String =
+    line.trim()
+        .replace(Regex("^\\d+\\.\\s+"), "")
+        .replace(Regex("\\s*\\(in classes\\d+\\.dex\\)"), "")
+        .replace(Regex("\\s*\\(classes\\d+\\.dex\\)"), "")
+        .trim()
+
 private class InstagramDexVerifier(androidSdk: File) : DexVerifier {
     private val sdkVerifier = SdkDexVerifier(androidSdk)
 
@@ -105,6 +116,30 @@ private class InstagramDexVerifier(androidSdk: File) : DexVerifier {
     }
 
     /**
+     * The hierarchy issues of [dexDir]: empty when verification passes, else
+     * the normalized issue lines (index and DEX file name stripped, so the
+     * stock and patched sets stay comparable after the patcher renumbers
+     * DEX files when it appends the extension DEX).
+     *
+     * Some official builds reference optional vendor classes that no DEX in
+     * the APK defines (e.g. Amazon ADM, MapLibre in the 1arch/1dpi APKM
+     * variant of Instagram 461), so the stock APK fails this check on its
+     * own. Only issues the patches themselves introduce are failures.
+     */
+    fun hierarchyIssues(dexDir: File): Set<String> {
+        val message = try {
+            verifyHierarchy(dexDir)
+            return emptySet()
+        } catch (exception: DexVerificationException) {
+            exception.message ?: throw exception
+        }
+        return message.lineSequence()
+            .map { normalizeHierarchyIssue(it) }
+            .filter { it.startsWith("[") }
+            .toSet()
+    }
+
+    /**
      * `dexdump -d <file>` — full disassembly validates header, checksum,
      * class_defs, and instruction encoding. Mirrors the check of SdkDexVerifier.
      *
@@ -153,7 +188,29 @@ fun main(arguments: Array<String>) {
     val manifestText = String(manifestBytes.filter { it != 0.toByte() }.toByteArray(), Charsets.ISO_8859_1)
     // The exact package name: the Instagram manifest mentions "moonshot" too,
     // as a share target ("com.instagram.share.add_to_reel_moonshot").
-    val selected = if (manifestText.contains("com.instagram.moonshot")) {
+    val selected = if (manifestText.contains("com.google.android.youtube")) {
+        println("Detected the YouTube APK (com.google.android.youtube)")
+        System.getenv("YT_APP_NAME")?.let { youTubeBrandingPatch.options.set("appName", it) }
+        System.getenv("YT_ICON_PATH")?.let { youTubeBrandingPatch.options.set("customIcon", it) }
+        System.getenv("YT_CLONE_BESIDE")?.let {
+            youTubeClonePackagePatch.options.set("installBesideOriginal", it.toBoolean())
+        }
+        System.getenv("YT_CLONE_PACKAGE_NAME")?.let {
+            youTubeClonePackagePatch.options.set("packageName", it)
+        }
+        System.getenv("YT_CLONE_APP_NAME")?.let {
+            youTubeClonePackagePatch.options.set("appName", it)
+        }
+        System.getenv("YT_CLONE_ICON_PATH")?.let {
+            youTubeClonePackagePatch.options.set("customIcon", it)
+        }
+        setOf(
+            youTubeHideVideoAdsPatch,
+            youTubeBrandingPatch,
+            youTubeClonePackagePatch,
+            youTubeGmsCoreSupportPatch
+        )
+    } else if (manifestText.contains("com.instagram.moonshot")) {
         println("Detected the Instagram Instants APK (com.instagram.moonshot)")
         setOf(instantsModPatch)
     } else {
@@ -201,16 +258,47 @@ fun main(arguments: Array<String>) {
 
     // The patcher has closed and released its state; the cross-DEX class
     // hierarchy verification of the rebuilt DEX files now has the full heap.
+    // It is compared against the stock APK: official builds can reference
+    // optional classes no bundled DEX defines, and those pre-existing issues
+    // must not fail an otherwise clean patch run. Only new issues fail.
     val dexDir = File(workspace, "patched/dex")
-    println("Running cross-DEX class hierarchy verification")
-    try {
-        verifier.verifyHierarchy(dexDir)
-    } catch (exception: DexVerificationException) {
-        arguments.getOrNull(2)?.let { reportPath ->
-            File(reportPath).writeText(exception.message ?: "")
-            println("Hierarchy report saved to $reportPath")
-        }
-        throw exception
+    println("Running cross-DEX class hierarchy verification (patched vs stock)")
+    val stockDexDir = createTempDirectory("meta-patches-stock-dex").toFile()
+    java.util.zip.ZipFile(input).use { zip ->
+        zip.entries().asSequence()
+            .filter { it.name.endsWith(".dex") && '/' !in it.name }
+            .forEach { entry ->
+                zip.getInputStream(entry).use { entryIn ->
+                    File(stockDexDir, entry.name).outputStream().use { entryOut ->
+                        entryIn.copyTo(entryOut)
+                    }
+                }
+            }
     }
+    val patchedIssues = verifier.hierarchyIssues(dexDir)
+    val stockIssues = verifier.hierarchyIssues(stockDexDir)
+    val newIssues = patchedIssues - stockIssues
+    arguments.getOrNull(2)?.let { reportPath ->
+        val report = buildString {
+            appendLine("Patched DEX hierarchy issues: ${patchedIssues.size}")
+            appendLine("Stock DEX hierarchy issues: ${stockIssues.size}")
+            appendLine("New issues introduced by patches: ${newIssues.size}")
+            appendLine()
+            newIssues.sorted().forEach { appendLine(it) }
+        }
+        File(reportPath).writeText(report)
+        println("Hierarchy report saved to $reportPath")
+    }
+    if (newIssues.isNotEmpty()) {
+        throw DexVerificationException(
+            "Cross-DEX class hierarchy verification found ${newIssues.size} new issue(s) " +
+                "introduced by patches (patched: ${patchedIssues.size}, stock: ${stockIssues.size}):\n" +
+                newIssues.sorted().joinToString("\n")
+        )
+    }
+    println(
+        "Cross-DEX hierarchy: ${patchedIssues.size} issue(s), all pre-existing in the stock APK " +
+            "(${stockIssues.size}); no new issues from patches"
+    )
     println("APK patched and DEX verification completed: $workspace")
 }

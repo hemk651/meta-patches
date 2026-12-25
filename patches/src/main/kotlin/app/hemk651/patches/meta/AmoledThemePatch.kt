@@ -42,6 +42,7 @@ val amoledThemePatch = patch(
     description = "Forces Instagram dark theme surfaces to pure black (AMOLED).",
     default = true
 ) {
+    category("Appearance")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     execute {

@@ -1,22 +1,29 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.2.0-beta.5",
+  "version": "1.2.0",
   "patches": [
     {
       "name": "AMOLED theme",
       "description": "Forces Instagram dark theme surfaces to pure black (AMOLED).",
       "default": true,
-      "category": null,
+      "category": "Appearance",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -33,17 +40,24 @@
       "name": "Add Mods menu",
       "description": "Adds the Mods menu (fork of the Instafel menu): long press the home feed to open the quick menu, incl. developer options.",
       "default": false,
-      "category": null,
+      "category": "Developer options",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -60,17 +74,24 @@
       "name": "Change channel name",
       "description": "Replaces the release channel name (NONE, ALPHA, BETA, PROD) shown in the developer options UI.",
       "default": false,
-      "category": null,
+      "category": "Appearance",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -97,17 +118,24 @@
       "name": "Clone package",
       "description": "Install Instagram beside the original app (clone) or replace it. Choose the package name, the app name and optionally a custom launcher icon.",
       "default": false,
-      "category": null,
+      "category": "Branding & clone",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -158,10 +186,115 @@
       ]
     },
     {
+      "name": "Clone package (YouTube)",
+      "description": "Install YouTube beside the original app (clone) or replace it. Choose the package name, the app name and optionally a custom launcher icon.",
+      "default": false,
+      "category": "Branding & clone",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.youtube",
+          "name": "YouTube",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FF0000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "21.51.370",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "installBesideOriginal",
+          "title": "Install beside original (clone)",
+          "description": "Enabled: rename the package so the patched app installs alongside YouTube. Disabled: keep the current package and replace the installed app.",
+          "required": true,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "packageName",
+          "title": "Package name",
+          "description": "A new package name for the cloned app.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "com.revancify.youtube",
+          "values": null
+        },
+        {
+          "key": "appName",
+          "title": "App name",
+          "description": "A new app name (label). Entering \"YouTube\" will skip changing the app name.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "Revancify",
+          "values": null
+        },
+        {
+          "key": "customIcon",
+          "title": "Custom launcher icon",
+          "description": "Optional image (PNG/JPG) used as the launcher icon of the cloned app. Leave empty to use the built-in Revancify logo. Morphe's file picker lets you choose an image from your device gallery.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": null,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Hide video ads (YouTube)",
+      "description": "Stops YouTube video ads from being scheduled (pre-roll/mid-roll loader). Also enable Morphe's 'GmsCore support' + 'Spoof signature' and install MicroG-RE, otherwise the patched app crashes on startup.",
+      "default": true,
+      "category": "Ads",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.youtube",
+          "name": "YouTube",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FF0000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "21.51.370",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Instants Mod",
       "description": "Adds a gallery button to post photos and videos, and allows saving friends' Instants to your device.",
       "default": false,
-      "category": null,
+      "category": "Instants",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.moonshot",
@@ -185,20 +318,61 @@
       "options": []
     },
     {
+      "name": "MicroG support (YouTube)",
+      "description": "Allows the patched YouTube app to run with MicroG-RE instead of Google Play Services: renames the package to com.revancify.youtube (when still stock), rewrites Play services references to MicroG, adds spoofed-package metadata, and bypasses startup Play-services checks. Required pairing for YouTube patches in this bundle when MicroG-RE is installed and real Play Services is present.",
+      "default": true,
+      "category": "MicroG & playback",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.youtube",
+          "name": "YouTube",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FF0000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "21.51.370",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Remove ads",
       "description": "Removes ads in Instagram by stopping the ad pod flow.",
       "default": true,
-      "category": null,
+      "category": "Ads",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -215,17 +389,24 @@
       "name": "Remove snooze warning",
       "description": "Removes the \"build expired\" snooze warning dialog that alpha builds show.",
       "default": true,
-      "category": null,
+      "category": "Developer options",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -239,20 +420,80 @@
       "options": []
     },
     {
+      "name": "Revancify branding",
+      "description": "Rename YouTube to Revancify (or a custom name) and replace the launcher icon with the Revancify logo or a custom image. This patch intentionally does not rename the package: package renaming must go through Morphe GmsCore support for MicroG pairing. IMPORTANT: when applying YouTube patches in Morphe Manager, also enable Morphe's 'GmsCore support' and 'Spoof signature' patches (Morphe source) and install MicroG-RE — without them the patched app crashes on startup from the signature mismatch.",
+      "default": false,
+      "category": "Branding & clone",
+      "compatiblePackages": [
+        {
+          "packageName": "com.google.android.youtube",
+          "name": "YouTube",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FF0000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "21.51.370",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "appName",
+          "title": "App name",
+          "description": "Launcher name for the patched app.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "Revancify",
+          "values": null
+        },
+        {
+          "key": "customIcon",
+          "title": "Custom launcher icon",
+          "description": "Optional image (PNG/JPG) used as the launcher icon. Leave empty to keep the original YouTube icon.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": null,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Save Instants to gallery",
       "description": "Adds a \"Save to gallery\" option to the Instants menu, so you can keep the photo or video you are viewing. Hooks are discovered at patch time, so this works across builds.",
       "default": true,
-      "category": null,
+      "category": "Instants",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -269,17 +510,24 @@
       "name": "Unlock developer options",
       "description": "Unlocks the developer options: writes the MobileConfig overrides file that reveals Developer options in the settings together with a dedicated Employee options entry, and forces the employee options gate to true (shake-gesture entry). The overrides file becomes active after an app restart.",
       "default": true,
-      "category": null,
+      "category": "Developer options",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,
@@ -296,17 +544,24 @@
       "name": "Upload instants from gallary",
       "description": "Adds a gallery button to the Instants camera to post photos and videos from your device's gallery.",
       "default": false,
-      "category": null,
+      "category": "Instants",
       "compatiblePackages": [
         {
           "packageName": "com.instagram.android",
           "name": "Instagram",
           "description": null,
-          "apkFileType": "APK",
+          "apkFileType": "APKM",
           "appIconColor": "#E1306C",
           "signatures": null,
           "formFactor": "MOBILE",
           "targets": [
+            {
+              "version": "461.0.0.0.65",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
             {
               "version": null,
               "versionCodes": null,

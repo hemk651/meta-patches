@@ -53,6 +53,7 @@ val unlockDeveloperOptionsPatch = patch(
             "an app restart.",
     default = true
 ) {
+    category("Developer options")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     // The extension classes are needed at runtime for the overrides file

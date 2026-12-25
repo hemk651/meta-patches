@@ -26,6 +26,7 @@ val uploadInstantsFromGalleryPatch = patch(
     description = "Adds a gallery button to the Instants camera to post photos and videos from your device's gallery.",
     default = false
 ) {
+    category("Instants")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     dependsOn(
