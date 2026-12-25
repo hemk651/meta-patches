@@ -14,12 +14,10 @@ package app.hemk651.meta.extension.activity;
 import android.app.Activity;
 import android.os.Bundle;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import app.hemk651.meta.extension.ModsEnv;
 import app.hemk651.meta.extension.ModsUi;
 
 /**

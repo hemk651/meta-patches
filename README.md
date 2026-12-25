@@ -3,9 +3,9 @@
 [![Build](https://github.com/hemk651/meta-patches/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/hemk651/meta-patches/actions/workflows/build.yml)
 [![Release](https://github.com/hemk651/meta-patches/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/hemk651/meta-patches/actions/workflows/release.yml)
 
-An independent [Morphe](https://github.com/MorpheApp) patch source for Instagram and Instagram Instants.
+An independent [Morphe](https://github.com/MorpheApp) patch source for Instagram, Instagram Instants and YouTube.
 
-> **Branch:** `main` · **Release channel:** stable · **Status:** official stable release line
+> **Branch:** `dev` · **Release channel:** beta · **Status:** development line (stable releases are promoted to `main`)
 >
 > Meta Patches is an independent fork of [InstaFL](https://github.com/mamiiblt/instafel) by [mamiiblt](https://github.com/mamiiblt). The Instants and gallery-upload functionality includes ports from [Wagg13Patch_Morphe](https://github.com/WaggBR/Wagg13Patch_Morphe) by Wagg13. See [NOTICE](NOTICE) for attribution. This project is not affiliated with InstaFL, Wagg13, Meta, Instagram, or Morphe.
 
@@ -98,17 +98,23 @@ Status below reflects the current project-reported feature status; it is not a c
 | Instagram | Remove snooze warning | 🟢 ✓ | 🟢 ✓ |
 | Instagram | Unlock developer options | 🟢 ✓ | 🟢 ✓ |
 | Instagram | Upload Instants from Gallery | 🟢 ✓ | 🟢 ✓ |
+| Instagram | Clone package | 🟢 ✓ | 🟢 ✓ |
+| Instagram | Save Instants to gallery | 🟢 ✓ | 🟢 ✓ |
+| YouTube | Revancify branding | 🟢 ✓ | 🟢 ✓ |
+| YouTube | Clone package (YouTube) | 🟢 ✓ | 🟢 ✓ |
+| YouTube | Hide video ads (YouTube) | 🟢 ✓ | 🟢 ✓ |
+| YouTube | MicroG support (YouTube) | 🟢 ✓ | 🟢 ✓ |
 | Instagram Instants | Instants Mod | 🟢 ✓ | 🔴 ✗ |
 | Threads | — | 🚧 Under development | — |
 
-Edits is not currently included in this stable release line.
+Edits is not currently included in this release line.
 
 ## Feature overview
 
 ### Instagram
 
 - **Unlock developer options:** injects the canonical MobileConfig overrides into the app's private files directory and enables the employee-options gate. Changes take effect after an app restart.
-- **Add Mods menu:** adds a home-feed long-press quick menu and companion activities for Meta tools, build information, crash reports, backup import, and other utilities.
+- **Add Mods menu:** adds a home-feed long-press quick menu and companion activities for Meta tools, build information, crash reports, backup import/export, and other utilities.
 - **AMOLED theme:** forces supported dark surfaces to pure black.
 - **Remove ads:** ports the ad-pod suppression behavior and bundled override set. This is not a promise that every ad placement is removed.
 - **Remove snooze warning:** removes the alpha-build expiry/snooze warning dialog.
@@ -144,7 +150,7 @@ When **Add Mods menu** is applied, long-press the Instagram home feed to open th
 - Meta menu entry and developer-options navigation
 - About and build information
 - Applied patch information
-- Miscellaneous tools and backup import
+- Miscellaneous tools and backup import/export
 - Crash-report viewing
 - App restart action
 
@@ -158,7 +164,7 @@ Open **Mods menu → Misc → Backup → Import backup**. The importer accepts a
 - **Merge** adds keys missing from the current file; existing current values win.
 - **Restore bundled overrides** reinstalls the payload shipped with the patch.
 
-Imported values are protected from automatic bundled-payload replacement across restarts. Backup export is not currently implemented.
+Imported values are protected from automatic bundled-payload replacement across restarts. Backup export (Mods menu → Misc → Import/export backup) writes back the current overrides.
 
 ## Build and validate
 

@@ -24,8 +24,6 @@ import app.hemk651.meta.extension.activity.ModsMenuActivity;
  */
 public class ModsInit {
 
-    private static Context ctx;
-
     /**
      * Called by the "Add Mods menu" patch from the Application.onCreate of the
      * app shell.
@@ -34,7 +32,6 @@ public class ModsInit {
      * is done in Java so the patch only has to inject a single static call.
      */
     public static void init(Context context) {
-        ctx = context;
 
         Thread.UncaughtExceptionHandler previous =
                 Thread.getDefaultUncaughtExceptionHandler();
@@ -45,20 +42,12 @@ public class ModsInit {
                 new ModsCrashManager.ModsCrashHandler(context));
     }
 
-    /** Opens the main Mods menu activity. */
-    public static void startModsMenu() {
-        startModsMenu(null);
-    }
-
-    /**
-     * Opens the main Mods menu activity, preferring the given context and
-     * falling back to the one stored by {@link #init(Context)}.
-     */
+    /** Opens the main Mods menu activity with the given context. */
     public static void startModsMenu(Context context) {
-        Context base = context != null ? context : ctx;
-        if (base == null) {
+        if (context == null) {
             return;
         }
+        Context base = context;
         Intent intent = new Intent(base, ModsMenuActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         base.startActivity(intent);

@@ -36,7 +36,6 @@ import java.lang.ref.WeakReference;
  */
 public final class InstantsGalleryHelper {
     private static final int BUTTON_ID = 0x57414747;
-    private static final int PICKER_REQUEST = 0x5741;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static WeakReference<Activity> activityRef = new WeakReference<>(null);

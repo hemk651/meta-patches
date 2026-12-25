@@ -1,6 +1,6 @@
 # YouTube feature catalog — decoded from Morphe patches v2.7.0
 
-Decoded from `patches-2.7.0.mpp` / `patches-list.json` (MorpheApp/morphe-patches v2.7.0), the bundle used for the local Revancify release. Classification is by upstream source folder (`patches/.../youtube/<group>/`). Each feature is an individual Morphe patch that can be enabled/disabled separately in Morphe Manager or via the CLI options file (`revancify-youtube-options.json`, copied to F:\apks). Default = upstream default.
+Decoded from `patches-2.7.0.mpp` / `patches-list.json` (MorpheApp/morphe-patches v2.7.0), the bundle used for the local Revancify release. Classification is by upstream source folder (`patches/.../youtube/<group>/`). Each feature is an individual Morphe patch that can be enabled/disabled separately in Morphe Manager or via a local CLI options file (`revancify-youtube-options.json`, a local build artifact under `F:\apks` — not shipped in this repo or release asset). Default = upstream default.
 
 Total YouTube features: **145** across 5 groups.
 

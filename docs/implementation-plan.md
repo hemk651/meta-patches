@@ -8,7 +8,7 @@
 
 ## Scope
 
-Exactly two apps are in scope: Instagram (`com.instagram.android`) and Instagram Instants (`com.instagram.moonshot`). The configuration payload is shared; package compatibility, startup hooks, and storage access are app-specific.
+Exactly three apps are in scope: Instagram (`com.instagram.android`), Instagram Instants (`com.instagram.moonshot`) and YouTube (`com.google.android.youtube`). The configuration payload is shared; package compatibility, startup hooks, and storage access are app-specific.
 
 ## Completed
 
@@ -20,7 +20,7 @@ Exactly two apps are in scope: Instagram (`com.instagram.android`) and Instagram
 - [x] Verified on the target build in the build harness (`:patches:instagramApkBuild`): all patches apply, all DEX files pass dexdump, cross-DEX hierarchy issue set identical to the stock APK.
 - [x] Confirmed working on device (v1.1.0-dev.5): payload installed and developer options unlocked without the optional Mods menu.
 - [x] Full ad-removal override payload embedded into the extension (v1.1.0-dev.7).
-- [x] Release bundle carries the on-device patcher dex (`classes.dex`) since v1.1.0-dev.8; a workflow-side guard that fails the release without it is prepared but pending a push token with the `workflow` scope.
+- [x] Release bundle carries the on-device patcher dex (`classes.dex`) since v1.1.0-dev.8 (verified locally at build time; no workflow-side guard exists).
 - [x] Fixed the Mods menu crash on a home long press (v1.1.0-dev.9): the replaced `onLongClick` listener and `openDeveloperOptions` body now use Instafel's fixed register layouts (`.registers 6` / `.registers 7`, dismiss through `p0`) instead of hardcoded registers on an uninitialized one; verified by dex inspection of the harness output APK.
 - [x] Home sheet handler degrades gracefully: `try/catch(Throwable)` reports into the in-app crash reports (`<external files dir>/mp_update_files/mp_crashlogs.json`) and toasts `Menu error: <Exception>` instead of crashing the app.
 - [x] `ModsInit.init` injection is guarded per call site (not "any extension reference"), so "Unlock developer options" and "Add Mods menu" no longer suppress each other's hook.
@@ -34,7 +34,7 @@ Exactly two apps are in scope: Instagram (`com.instagram.android`) and Instagram
 - [x] Fork-of-Instafel attribution (v1.1.0-dev.12): README carries the explicit "This project is a fork of Instafel" credit next to the release-flow-regenerated patches section (which only rewrites the `PATCHES_START`/`END` block), and the in-app About credits text states the same.
 - [x] Ported the Instants Mod from Wagg13 (v1.2.0-dev.1): the functional parts of Wagg13Patch_Morphe's "Instants Mod" (https://github.com/WaggBR/Wagg13Patch_Morphe, GPL-3) for Instagram Instants (`com.instagram.moonshot`) — the gallery button on the camera screen (posts a picked photo or a short video through the camera pipeline, Home-route visibility detection) and the "Save to gallery" row in the friends' Instant overflow menu (photos and videos via MediaStore, needs Android 10+). Upstream's branding parts (launcher icon, wordmark, "Mod by Wagg13" About row) were not ported; name and description kept. Helper classes merged into the shared extension as `app.hemk651.meta.extension.instants`; patch package `app.hemk651.patches.instants`; compatibility declares every version (upstream pinned the target build). Fingerprint verification on the target build awaits the user's APK (helpers are self-contained: framework + reflection only).
 - [x] Harness selects the patch set by APK (v1.2.0-dev.1): the AndroidManifest bytes of the input APK are sniffed for the exact package name `com.instagram.moonshot` (NUL-stripped, so UTF-16LE string pools match; the Instagram manifest mentions "moonshot" only as a share target, which the exact-name search rejects), and the Instants patch (with its unnamed dependency parts) is selected for moonshot builds.
-- [x] Ported the Instants upload from gallery for main Instagram (v1.2.0-dev.2): the "Upload instants from gallary" patch from Wagg13's reverse-engineered patch payload (https://github.com/WaggBR/Wagg13Patch_Morphe, GPL-3) — adds a gallery button to post photos and videos from your device's gallery using QuickSnapCameraViewModel lifecycle hooks, injects routing signals via the shared helper classes (InstantsGalleryHelper.onCameraOpened/onCameraClosed), and on compatibility. Name and description kept exactly as requested ("Upload instants from gallary"). Fingerprint verification uses structural anchors (class names, parameter shapes) since Compose trace strings are stripped vs moonshot. APK built at /tmp/opencode/ig-upload.apk awaiting device verification.
+- [x] Ported the Instants upload from gallery for main Instagram (v1.2.0-dev.2): the "Upload instants from gallary" patch from Wagg13's reverse-engineered patch payload (https://github.com/WaggBR/Wagg13Patch_Morphe, GPL-3) — adds a gallery button to post photos and videos from your device's gallery using QuickSnapCameraViewModel lifecycle hooks, injects routing signals via the shared helper classes (InstantsGalleryHelper.onCameraOpened/onCameraClosed), and on compatibility. Name and description kept exactly as requested ("Upload instants from gallary"). Fingerprint verification uses structural anchors (class names, parameter shapes) since Compose trace strings are stripped vs moonshot. Awaiting device verification.
 
 ## Removed (dead machinery)
 
@@ -46,7 +46,6 @@ Removed: the four per-app packaging patch declarations (Instagram/Threads/Edits/
 
 - [ ] Extend "Remove ads" to cover stories ads, promotional videos, and reels ads (currently a bytecode-only port of the Instafel ad-pod patch).
 - [ ] Confirm the v1.1.0-dev.12 menu changes on device (developer options from the menu, applied-patches list, version display, insets, import backup).
-- [ ] Export (write-back) of the current overrides as a backup file, completing the Instafel backup round trip.
 - [ ] Push the prepared release workflow guard (`classes.dex` presence check); requires `gh auth refresh -h github.com -s workflow`.
 - [ ] Verify the moonshot Instants Mod on device on the target build (APK awaited from the user; harness run done, fingerprint adaptation if any part fails).
 - [ ] Verify the main-Instagram upload-from-gallery patch on device on the target build (APK already built and pushed; user's device runs the target build, harness verified on the target build).

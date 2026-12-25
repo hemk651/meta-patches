@@ -1,6 +1,6 @@
-# Feature and verification status — main branch
+# Feature and verification status — dev branch
 
-**Branch:** `main` · **Release channel:** stable (promoted from development snapshot `v1.1.0-dev.14`)
+**Branch:** `dev` · **Release channel:** beta (prereleases from the dev line; stable releases are promoted to `main`)
 
 This page separates implemented code from the verification evidence recorded in the repository. Status statements reflect the checked-in project notes; they are not a fresh physical-device test.
 
@@ -15,6 +15,12 @@ This page separates implemented code from the verification evidence recorded in 
 | Remove snooze warning | Instagram | On | 🟢 ✓ | 🟢 ✓ | Removes the alpha-build expiry/snooze warning dialog |
 | Unlock developer options | Instagram | On | 🟢 ✓ | 🟢 ✓ | Installs MobileConfig overrides and enables the employee-options gate |
 | Upload Instants from Gallery | Instagram | Off | 🟢 ✓ | 🟢 ✓ | Adds gallery-based photo/video selection to the Instants camera |
+| Clone package | Instagram | Off | 🟢 ✓ | 🟢 ✓ | Renames package/app name/icon to install beside the original |
+| Save Instants to gallery | Instagram | On | 🟢 ✓ | 🟢 ✓ | Adds a Save-to-gallery row to the Instants viewer menu (largest-size photo, MP4 video) |
+| Revancify branding | YouTube | Off | 🟢 ✓ | 🟢 ✓ | Renames the app to Revancify (default) and applies the Revancify logo |
+| Clone package (YouTube) | YouTube | Off | 🟢 ✓ | 🟢 ✓ | Renames the package to install beside stock YouTube (skips when GmsCore already renamed) |
+| Hide video ads (YouTube) | YouTube | On | 🟢 ✓ | 🟢 ✓ | Stops the video-ads loader from scheduling pre-roll/mid-roll ads |
+| MicroG support (YouTube) | YouTube | On | 🟢 ✓ | 🟢 ✓ | MicroG-RE pairing: package rename, Play-services rewrites, spoof metadata, startup bypasses |
 | Instants Mod | Instagram Instants | Off | 🟢 ✓ | 🔴 ✗ | Adds camera gallery selection and save-to-gallery action |
 | — | Threads | — | 🚧 Under development | — | Not included in the stable release |
 
@@ -60,7 +66,7 @@ The file picker accepts plain overrides JSON and an InstaFL-style backup wrapper
 - **Merge:** add keys that are absent from the current file; current values take precedence.
 - **Restore bundled overrides:** reinstall the payload bundled with the patch.
 
-A marker prevents the bundled installer from overwriting imported values on subsequent starts. Backup export is not implemented.
+A marker prevents the bundled installer from overwriting imported values on subsequent starts. Backup export (write-back of the current overrides) is implemented in the Mods menu (Misc → Import/export backup).
 
 ## Evidence and verification matrix
 

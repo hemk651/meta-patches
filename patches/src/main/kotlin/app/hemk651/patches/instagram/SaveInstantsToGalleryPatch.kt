@@ -25,7 +25,6 @@ import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
@@ -374,12 +373,7 @@ val saveInstantsToGalleryPatch = patch(
         check(painterCallIndex >= 0) { "Instagram: icon painter call not found in the menu item factory" }
         val painterReference = methodReference(factoryInstructions[painterCallIndex])!!
         val painterResRegister = (factoryInstructions[painterCallIndex] as FiveRegisterInstruction).registerD
-        println(
-                "resReg=$painterResRegister factoryInstr=" + factoryInstructions.withIndex().map { (i, ins) ->
-                val ref = (ins as? ReferenceInstruction)?.reference
-                "$i:${ins.opcode} ${ref ?: ""}"
-            }
-        )
+        
         val iconField = (0 until painterCallIndex).reversed()
             .map { factoryInstructions[it] }
             .first {

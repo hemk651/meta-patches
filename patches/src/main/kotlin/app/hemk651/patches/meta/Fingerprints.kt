@@ -11,7 +11,6 @@
 package app.hemk651.patches.meta
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.InstructionLocation.MatchAfterWithin
 import app.morphe.patcher.InstructionLocation.MatchBeforeWithin
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
@@ -28,30 +27,6 @@ import com.android.tools.smali.dexlib2.Opcode
 internal object AdPodFingerprint : Fingerprint(
     filters = listOf(
         string("Is ad pod")
-    )
-)
-
-/**
- * The build lockout duration calculation of the dogfooding (alpha build) snooze warning.
- *
- * The method constructs `Lcom/instagram/release/lockout/DogfoodingEligibilityApi;`
- * and converts "days since the build was released" from a long to an int by dividing
- * with `0x5265c00` (86400000 ms = one day). Instafel ("Remove Snooze Warning" patch)
- * replaces the `long-to-int` result with `0x0`, so the app believes the build was
- * released today and never shows the expiration warning dialog.
- *
- * The instruction distance from the constructor call to the `long-to-int` has been
- * 17 instructions on every inspected build; the window allows some drift.
- */
-internal object DogfoodingLockoutFingerprint : Fingerprint(
-    filters = listOf(
-        methodCall(
-            definingClass = "Lcom/instagram/release/lockout/DogfoodingEligibilityApi;",
-            name = "<init>",
-            parameters = listOf("Lcom/instagram/common/session/UserSession;"),
-            returnType = "V"
-        ),
-        opcode(Opcode.LONG_TO_INT, MatchAfterWithin(20))
     )
 )
 

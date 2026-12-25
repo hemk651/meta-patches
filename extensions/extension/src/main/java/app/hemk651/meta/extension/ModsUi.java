@@ -41,8 +41,6 @@ public final class ModsUi {
     public static final int COLOR_LIGHT_TEXT = Color.parseColor("#1b1b1b");
     public static final int COLOR_LIGHT_SUB_TEXT = Color.parseColor("#8e9298");
 
-    public static final int COLOR_ACCENT = Color.parseColor("#E1306C");
-
     private final Context ctx;
     private final boolean dark;
 
@@ -51,10 +49,6 @@ public final class ModsUi {
         int nightMode = ctx.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK;
         this.dark = nightMode == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    public boolean isDark() {
-        return dark;
     }
 
     public int background() {

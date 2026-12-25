@@ -1,6 +1,6 @@
-# Supported apps — main branch
+# Supported apps — dev branch
 
-This page records the functional target scope and the verification evidence documented for the promoted stable branch.
+This page records the functional target scope and the verification evidence documented for the development (beta) line.
 
 | App | Android package ID | Patch | Available | Working well |
 |---|---|---|:---:|:---:|
