@@ -21,6 +21,7 @@ val removeAdsPatch = patch(
     description = "Removes ads in Instagram by stopping the ad pod flow.",
     default = true
 ) {
+    category("Ads")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     execute {

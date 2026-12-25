@@ -50,6 +50,7 @@ val clonePackagePatch = patch(
             "Choose the package name, the app name and optionally a custom launcher icon.",
     default = false
 ) {
+    category("Branding & clone")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     val installBesideOriginal by booleanOption(

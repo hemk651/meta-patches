@@ -155,6 +155,7 @@ val addModsMenuPatch = patch(
     description = "Adds the Mods menu (fork of the Instafel menu): long press the home feed to open the quick menu, incl. developer options.",
     default = false
 ) {
+    category("Developer options")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     extendWith("extensions/extension.mpe")

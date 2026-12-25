@@ -32,6 +32,7 @@ val instantsModPatch = patch(
     description = "Adds a gallery button to post photos and videos, and allows saving friends' Instants to your device.",
     default = false
 ) {
+    category("Instants")
     compatibleWith(MetaCompatibilities.INSTANTS)
 
     dependsOn(

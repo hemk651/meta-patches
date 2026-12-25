@@ -44,4 +44,21 @@ object MetaCompatibilities {
     )
 
     val INSTANTS = target("Instagram Instants", "com.instagram.moonshot", 0xE1306C)
+
+    /**
+     * YouTube is also distributed as split bundles (APKMirror APKM: base plus
+     * arch/dpi/lang config splits), so the APKM type is preferred while a
+     * single standalone APK stays accepted. `21.51.370` is the latest
+     * harness/CLI-verified build (Hide ads applies to its full bundle).
+     */
+    val YOUTUBE = target(
+        "YouTube",
+        "com.google.android.youtube",
+        0xFF0000,
+        apkFileType = ApkFileType.APKM,
+        targets = listOf(
+            AppTarget(version = "21.51.370"),
+            AppTarget(version = null)
+        )
+    )
 }

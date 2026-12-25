@@ -24,7 +24,7 @@ An independent [Morphe](https://github.com/MorpheApp) patch source for Instagram
 This section is generated from `patches-list.json` during the release workflow. Do not edit the generated section by hand.
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.2.0](https://github.com/hemk651/meta-patches/releases/tag/v1.2.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;10 patches total
+> **[v1.2.0](https://github.com/hemk651/meta-patches/releases/tag/v1.2.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;14 patches total
 <details open>
 <summary>📦 Instagram&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
 <br>
@@ -47,6 +47,26 @@ This section is generated from `patches-list.json` during the release workflow. 
 | [Save Instants to gallery](#save-instants-to-gallery) | Adds a "Save to gallery" option to the Instants menu, so you can keep the photo or video you are viewing. Hooks are discovered at patch time, so this works across builds. |  |
 | [Unlock developer options](#unlock-developer-options) | Unlocks the developer options: writes the MobileConfig overrides file that reveals Developer options in the settings together with a dedicated Employee options entry, and forces the employee options gate to true (shake-gesture entry). The overrides file becomes active after an app restart. |  |
 | [Upload instants from gallary](#upload-instants-from-gallary) | Adds a gallery button to the Instants camera to post photos and videos from your device's gallery. |  |
+
+</details>
+
+<details open>
+<summary>📦 YouTube&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<br>
+
+**Package name:** `com.google.android.youtube`
+
+**🎯 Supported versions:**
+
+| 21.51.370 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Clone package (YouTube)](#clone-package-youtube) | Install YouTube beside the original app (clone) or replace it. Choose the package name, the app name and optionally a custom launcher icon. | • Install beside original (clone)<br>• Package name<br>• App name<br>• Custom launcher icon |
+| [Hide video ads (YouTube)](#hide-video-ads-youtube) | Stops YouTube video ads from being scheduled (pre-roll/mid-roll loader). Also enable Morphe's 'GmsCore support' + 'Spoof signature' and install MicroG-RE, otherwise the patched app crashes on startup. |  |
+| [MicroG support (YouTube)](#microg-support-youtube) | Allows the patched YouTube app to run with MicroG-RE instead of Google Play Services: renames the package to com.revancify.youtube (when still stock), rewrites Play services references to MicroG, adds spoofed-package metadata, and bypasses startup Play-services checks. Required pairing for YouTube patches in this bundle when MicroG-RE is installed and real Play Services is present. |  |
+| [Revancify branding](#revancify-branding) | Rename YouTube to Revancify (or a custom name) and replace the launcher icon with the Revancify logo or a custom image. This patch intentionally does not rename the package: package renaming must go through Morphe GmsCore support for MicroG pairing. IMPORTANT: when applying YouTube patches in Morphe Manager, also enable Morphe's 'GmsCore support' and 'Spoof signature' patches (Morphe source) and install MicroG-RE — without them the patched app crashes on startup from the signature mismatch. | • App name<br>• Custom launcher icon |
 
 </details>
 

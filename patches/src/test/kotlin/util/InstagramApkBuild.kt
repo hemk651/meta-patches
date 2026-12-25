@@ -25,6 +25,10 @@ import app.hemk651.patches.instants.instantsModPatch
 import app.hemk651.patches.instantsupload.uploadInstantsFromGalleryPatch
 import app.hemk651.patches.instagram.clonePackagePatch
 import app.hemk651.patches.instagram.saveInstantsToGalleryPatch
+import app.hemk651.patches.youtube.youTubeBrandingPatch
+import app.hemk651.patches.youtube.youTubeClonePackagePatch
+import app.hemk651.patches.youtube.youTubeGmsCoreSupportPatch
+import app.hemk651.patches.youtube.youTubeHideVideoAdsPatch
 import app.hemk651.patches.meta.addModsMenuPatch
 import app.hemk651.patches.meta.amoledThemePatch
 import app.hemk651.patches.meta.changeChannelNamePatch
@@ -184,7 +188,29 @@ fun main(arguments: Array<String>) {
     val manifestText = String(manifestBytes.filter { it != 0.toByte() }.toByteArray(), Charsets.ISO_8859_1)
     // The exact package name: the Instagram manifest mentions "moonshot" too,
     // as a share target ("com.instagram.share.add_to_reel_moonshot").
-    val selected = if (manifestText.contains("com.instagram.moonshot")) {
+    val selected = if (manifestText.contains("com.google.android.youtube")) {
+        println("Detected the YouTube APK (com.google.android.youtube)")
+        System.getenv("YT_APP_NAME")?.let { youTubeBrandingPatch.options.set("appName", it) }
+        System.getenv("YT_ICON_PATH")?.let { youTubeBrandingPatch.options.set("customIcon", it) }
+        System.getenv("YT_CLONE_BESIDE")?.let {
+            youTubeClonePackagePatch.options.set("installBesideOriginal", it.toBoolean())
+        }
+        System.getenv("YT_CLONE_PACKAGE_NAME")?.let {
+            youTubeClonePackagePatch.options.set("packageName", it)
+        }
+        System.getenv("YT_CLONE_APP_NAME")?.let {
+            youTubeClonePackagePatch.options.set("appName", it)
+        }
+        System.getenv("YT_CLONE_ICON_PATH")?.let {
+            youTubeClonePackagePatch.options.set("customIcon", it)
+        }
+        setOf(
+            youTubeHideVideoAdsPatch,
+            youTubeBrandingPatch,
+            youTubeClonePackagePatch,
+            youTubeGmsCoreSupportPatch
+        )
+    } else if (manifestText.contains("com.instagram.moonshot")) {
         println("Detected the Instagram Instants APK (com.instagram.moonshot)")
         setOf(instantsModPatch)
     } else {

@@ -287,6 +287,7 @@ val saveInstantsToGalleryPatch = patch(
     description = "Adds a \"Save to gallery\" option to the Instants menu, so you can keep the photo " +
         "or video you are viewing. Hooks are discovered at patch time, so this works across builds.",
 ) {
+    category("Instants")
     compatibleWith(MetaCompatibilities.INSTAGRAM)
 
     extendWith("extensions/extension.mpe")
