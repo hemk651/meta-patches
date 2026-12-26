@@ -3,7 +3,7 @@ group = "app.hemk651"
 patches {
     about {
         name = "Meta Patches"
-        description = "Morphe patches for Instagram, Instagram Instants and YouTube"
+        description = "Morphe patches for Instagram and Instagram Instants"
         source = "https://github.com/hemk651/meta-patches"
         author = "hemk651"
         contact = "https://github.com/hemk651"

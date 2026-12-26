@@ -1,6 +1,6 @@
 # Version compatibility policy
 
-The project maintains a short hard-coded list of verified app versions per target (currently Instagram `461.0.0.0.65` and YouTube `21.51.370`, declared in `MetaCompatibilities`), each followed by a version-agnostic `AppTarget(version = null)` fallback so newer builds remain selectable experimentally. Pinned versions are added only after harness verification against that exact APK.
+The project maintains a short hard-coded list of verified app versions per target (currently Instagram `461.0.0.0.65`, declared in `MetaCompatibilities`), each followed by a version-agnostic `AppTarget(version = null)` fallback so newer builds remain selectable experimentally. Pinned versions are added only after harness verification against that exact APK.
 
 This is not proof that the bytecode patch is universal. Each target app can change its Application class, startup flow, storage behavior, or internal configuration loader. Therefore:
 

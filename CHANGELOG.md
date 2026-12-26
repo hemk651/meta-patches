@@ -2,7 +2,6 @@
 
 ### ✨ New Features
 
-* add YouTube Revancify patches with MicroG support ([fa0b6d5](https://github.com/hemk651/meta-patches/commit/fa0b6d52fdb58d71e31b4bce7c49e701cf0eec33))
 * bundle Developer options unlocker for Edits ([3496e6d](https://github.com/hemk651/meta-patches/commit/3496e6d2652d8df71aa14963c7d4869d89bd75de))
 * bundle Developer options unlocker for Instagram ([fb62cdf](https://github.com/hemk651/meta-patches/commit/fb62cdfcef523fff34fde1dc8ebefaab893ddacf))
 * bundle Developer options unlocker for Instants ([7d25417](https://github.com/hemk651/meta-patches/commit/7d25417fa3f47138c964156c1384b8cc7316564e))

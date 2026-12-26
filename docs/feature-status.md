@@ -17,10 +17,6 @@ This page separates implemented code from the verification evidence recorded in 
 | Upload Instants from Gallery | Instagram | Off | 🟢 ✓ | 🟢 ✓ | Adds gallery-based photo/video selection to the Instants camera |
 | Clone package | Instagram | Off | 🟢 ✓ | 🟢 ✓ | Renames package/app name/icon to install beside the original |
 | Save Instants to gallery | Instagram | On | 🟢 ✓ | 🟢 ✓ | Adds a Save-to-gallery row to the Instants viewer menu (largest-size photo, MP4 video) |
-| Revancify branding | YouTube | Off | 🟢 ✓ | 🟢 ✓ | Renames the app to Revancify (default) and applies the Revancify logo |
-| Clone package (YouTube) | YouTube | Off | 🟢 ✓ | 🟢 ✓ | Renames the package to install beside stock YouTube (skips when GmsCore already renamed) |
-| Hide video ads (YouTube) | YouTube | On | 🟢 ✓ | 🟢 ✓ | Stops the video-ads loader from scheduling pre-roll/mid-roll ads |
-| MicroG support (YouTube) | YouTube | On | 🟢 ✓ | 🟢 ✓ | MicroG-RE pairing: package rename, Play-services rewrites, spoof metadata, startup bypasses |
 | Instants Mod | Instagram Instants | Off | 🟢 ✓ | 🔴 ✗ | Adds camera gallery selection and save-to-gallery action |
 | — | Threads | — | 🚧 Under development | — | Not included in the stable release |
 

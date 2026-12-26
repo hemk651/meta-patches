@@ -8,7 +8,7 @@
 
 ## Scope
 
-Exactly three apps are in scope: Instagram (`com.instagram.android`), Instagram Instants (`com.instagram.moonshot`) and YouTube (`com.google.android.youtube`). The configuration payload is shared; package compatibility, startup hooks, and storage access are app-specific.
+Exactly two apps are in scope: Instagram (`com.instagram.android`) and Instagram Instants (`com.instagram.moonshot`). The configuration payload is shared; package compatibility, startup hooks, and storage access are app-specific.
 
 ## Completed
 
